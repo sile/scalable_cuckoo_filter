@@ -510,6 +510,17 @@ mod test {
     }
 
     #[test]
+    fn remove_absent_zero_fingerprint_item() {
+        // With this probability, item 216 has a zero fingerprint in the first filter.
+        let mut filter = ScalableCuckooFilter::<u64>::new(1000, 0.1);
+        filter.insert(&1);
+
+        assert!(!filter.remove(&216));
+        assert_eq!(filter.len(), 1);
+        assert!(filter.contains(&1));
+    }
+
+    #[test]
     fn info_params() {
         let mut filter = ScalableCuckooFilter::<u64>::new(10, 0.001);
 

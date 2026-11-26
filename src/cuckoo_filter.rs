@@ -84,6 +84,8 @@ impl CuckooFilter {
 
         let removed = if self.exceptional_items.contains(i0, i1, fingerprint) {
             self.exceptional_items.remove(i0, i1, fingerprint)
+        } else if fingerprint == 0 {
+            false
         } else if self.buckets.contains(i0, fingerprint) {
             self.buckets.remove_fingerprint(i0, fingerprint)
         } else if self.buckets.contains(i1, fingerprint) {
