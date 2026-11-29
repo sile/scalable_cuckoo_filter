@@ -1,4 +1,4 @@
-use rand::Rng;
+use rand::{Rng, RngExt};
 use std::cmp;
 use std::hash::Hasher;
 use std::mem;
