@@ -1,7 +1,7 @@
 use criterion::*;
 use mimalloc::MiMalloc;
 
-use rand::Rng;
+use rand::RngExt;
 use scalable_cuckoo_filter::ScalableCuckooFilter;
 
 #[global_allocator]
