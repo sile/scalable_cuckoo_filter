@@ -416,8 +416,8 @@ mod test {
         use rand::{SeedableRng, rngs::StdRng};
 
         let mut seed = [0; 32];
-        for i in 0..seed.len() {
-            seed[i] = i as u8;
+        for (i, b) in seed.iter_mut().enumerate() {
+            *b = i as u8;
         }
 
         let rng: StdRng = SeedableRng::from_seed(seed);
@@ -439,8 +439,8 @@ mod test {
         use rand::{SeedableRng, rngs::StdRng};
 
         let mut seed = [0; 32];
-        for i in 0..seed.len() {
-            seed[i] = i as u8;
+        for (i, b) in seed.iter_mut().enumerate() {
+            *b = i as u8;
         }
 
         let rng: StdRng = SeedableRng::from_seed(seed);
@@ -532,7 +532,7 @@ mod test {
     #[test]
     #[cfg(feature = "serde_support")]
     fn serialize_dezerialize_works() {
-        let mut filter = ScalableCuckooFilter::new(1000, 0.001);
+        let mut filter = ScalableCuckooFilter::<usize>::new(1000, 0.001);
         for i in 0..100 {
             filter.insert(&i);
         }
