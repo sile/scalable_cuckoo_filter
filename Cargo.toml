@@ -1,7 +1,7 @@
 [package]
 name = "scalable_cuckoo_filter"
 edition = "2024"
-version = "0.6.0"
+version = "0.6.1"
 description = "A variant of Cuckoo Filter whose size automatically scales as necessary"
 repository = "https://github.com/sile/scalable_cuckoo_filter"
 readme = "README.md"
