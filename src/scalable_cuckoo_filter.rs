@@ -38,6 +38,10 @@ impl<H: Hasher + Clone, R: Rng> ScalableCuckooFilterBuilder<H, R> {
     /// Sets the initial capacity (i.e., the number of estimated maximum items) of this filter.
     ///
     /// The default value is `100_000`.
+    ///
+    /// A value of `0` is allowed: the filter then starts at its minimum size (one bucket)
+    /// and grows as items are inserted. Specifying `0` is not an error, but the filter
+    /// will be slow to find items for a while because many small filters are created.
     #[must_use]
     pub fn initial_capacity(mut self, capacity_hint: usize) -> Self {
         self.initial_capacity = capacity_hint;
@@ -172,6 +176,9 @@ pub struct ScalableCuckooFilter<T: ?Sized, H = DefaultHasher, R = DefaultRng> {
 }
 impl<T: Hash + ?Sized> ScalableCuckooFilter<T> {
     /// Makes a new `ScalableCuckooFilter` instance.
+    ///
+    /// `initial_capacity_hint` may be `0`, in which case the filter starts at its
+    /// minimum size (one bucket) and grows as items are inserted.
     ///
     /// This is equivalent to the following expression:
     ///
