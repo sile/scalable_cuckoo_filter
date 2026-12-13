@@ -349,7 +349,9 @@ impl<T: Hash + ?Sized, H: Hasher + Clone, R: Rng> ScalableCuckooFilter<T, H, R> 
     }
 
     fn grow(&mut self) {
-        let capacity = self.initial_capacity * 2usize.pow(self.filters.len() as u32);
+        // Double the current capacity. This does not use the number of filters,
+        // because `shrink_to_fit` can make the filters smaller.
+        let capacity = self.initial_capacity.max(self.capacity());
         let probability =
             self.false_positive_probability / 2f64.powi(self.filters.len() as i32 + 1);
         let fingerprint_bitwidth = ((1.0 / probability).log2()
@@ -507,6 +509,33 @@ mod test {
             assert!(filter.contains(&i));
         }
         assert_eq!(filter.len(), 300);
+    }
+
+    #[test]
+    fn insert_after_shrink_to_fit_keeps_capacity_small() {
+        let mut filter = ScalableCuckooFilter::<u64>::new(1000, 0.001);
+        for i in 0..100 {
+            if i % 10 == 0 {
+                filter.shrink_to_fit();
+            }
+            filter.insert(&i);
+        }
+        for i in 0..100 {
+            assert!(filter.contains(&i));
+        }
+        // Without shrinking, the capacity would be 1024.
+        assert!(filter.capacity() < 2048);
+    }
+
+    #[test]
+    fn zero_initial_capacity_works() {
+        let mut filter = ScalableCuckooFilter::<u64>::new(0, 0.001);
+        for i in 0..1000 {
+            filter.insert(&i);
+        }
+        for i in 0..1000 {
+            assert!(filter.contains(&i));
+        }
     }
 
     #[test]
