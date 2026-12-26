@@ -364,6 +364,8 @@ impl<T: Hash + ?Sized, H: Hasher + Clone, R: Rng> ScalableCuckooFilter<T, H, R> 
         let fingerprint_bitwidth = ((1.0 / probability).log2()
             + ((2 * self.entries_per_bucket) as f64).log2())
         .ceil() as usize;
+        // A fingerprint is a part of a 64-bit hash, so it cannot be wider than that.
+        let fingerprint_bitwidth = fingerprint_bitwidth.min(64);
         let filter = CuckooFilter::new(
             fingerprint_bitwidth,
             self.entries_per_bucket,
@@ -542,6 +544,27 @@ mod test {
         }
         for i in 0..1000 {
             assert!(filter.contains(&i));
+        }
+    }
+
+    #[test]
+    fn small_false_positive_probability_works() {
+        // The first filter asks for fingerprints of 57 to 70 bits (the limit is 64).
+        for i in 53..=66 {
+            let mut filter = ScalableCuckooFilter::<u64>::new(100, 2f64.powi(-i));
+            for item in 0..1000 {
+                filter.insert(&item);
+            }
+            for item in 0..1000 {
+                assert!(filter.contains(&item));
+            }
+            for item in 1000..2000 {
+                assert!(!filter.contains(&item));
+            }
+            for item in 0..1000 {
+                assert!(filter.remove(&item));
+                assert!(!filter.contains(&item));
+            }
         }
     }
 
