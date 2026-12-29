@@ -16,23 +16,30 @@ impl Bits {
 
     #[inline]
     pub fn get_uint(&self, position: usize, size: usize) -> u64 {
-        let mut value = 0;
         let start = position / 8;
         let end = (position + size).div_ceil(8);
-        for (i, &b) in self.0[start..end].iter().enumerate() {
+        let bytes = &self.0[start..end];
+        let mut value = 0;
+        for (i, &b) in bytes.iter().take(8).enumerate() {
             value |= u64::from(b) << (i * 8);
         }
 
         let offset = position % 8;
-        let mask = (1 << size) - 1;
-        (value >> offset) & mask
+        value >>= offset;
+        if let Some(&b) = bytes.get(8) {
+            // A value that starts inside a byte can span 9 bytes.
+            value |= u64::from(b) << (64 - offset);
+        }
+        let mask = u64::MAX >> (64 - size);
+        value & mask
     }
 
     #[inline]
     pub fn set_uint(&mut self, position: usize, mut size: usize, mut value: u64) {
         let mut offset = position % 8;
         for b in &mut self.0[position / 8..] {
-            let high = ((u64::from(*b) >> (size + offset)) << (size + offset)) as u8;
+            // `size + offset` can be larger than 63.
+            let high = ((u128::from(*b) >> (size + offset)) << (size + offset)) as u8;
             let middle = (value << offset) as u8;
             let low = *b & ((1 << offset) - 1);
             *b = high | middle | low;
@@ -81,5 +88,25 @@ mod test {
         assert_eq!(bits.get_uint(290, 5), 31);
         bits.set_uint(290, 5, 21);
         assert_eq!(bits.get_uint(290, 5), 21);
+    }
+
+    #[test]
+    fn wide_values() {
+        // With an offset inside a byte, these values can span 9 bytes.
+        for size in 56..=64 {
+            for position in 0..8 {
+                let max = u64::MAX >> (64 - size);
+                let mut bits = Bits(vec![0xFF; 10]);
+                for value in [0, 1, 0x0123_4567_89AB_CDEF & max, max] {
+                    bits.set_uint(position, size, value);
+                    assert_eq!(bits.get_uint(position, size), value);
+                }
+
+                // The bits around the value are not changed.
+                bits.set_uint(position, size, 0);
+                let zeros: u32 = bits.0.iter().map(|b| b.count_zeros()).sum();
+                assert_eq!(zeros as usize, size);
+            }
+        }
     }
 }
