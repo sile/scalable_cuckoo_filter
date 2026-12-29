@@ -16,6 +16,7 @@ impl Bits {
 
     #[inline]
     pub fn get_uint(&self, position: usize, size: usize) -> u64 {
+        debug_assert!(size <= 64);
         let start = position / 8;
         let end = (position + size).div_ceil(8);
         let bytes = &self.0[start..end];
@@ -36,6 +37,7 @@ impl Bits {
 
     #[inline]
     pub fn set_uint(&mut self, position: usize, mut size: usize, mut value: u64) {
+        debug_assert!(size <= 64);
         let mut offset = position % 8;
         for b in &mut self.0[position / 8..] {
             // `size + offset` can be larger than 63.

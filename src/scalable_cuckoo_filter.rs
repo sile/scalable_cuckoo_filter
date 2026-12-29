@@ -52,6 +52,13 @@ impl<H: Hasher + Clone, R: Rng> ScalableCuckooFilterBuilder<H, R> {
     ///
     /// The default value is `0.001`.
     ///
+    /// # Note
+    ///
+    /// Fingerprints are derived from a 64-bit hash, so the fingerprint width is capped at
+    /// 64 bits. This makes the lowest achievable false positive probability about `2^-64`:
+    /// a smaller `probability` is accepted but cannot be honoured, as the width is clamped
+    /// to 64 bits.
+    ///
     /// # Panics
     ///
     /// This method panics if `probability` is not a non-negative number smaller than or equal to `1.0`.
